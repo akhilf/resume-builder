@@ -66,21 +66,15 @@ function cleanBullets(text) {
     .map((l) => l.trim())
     .filter(Boolean);
 
-  const merged = [];
+  const cleanedLines = [];
   for (const line of rawLines) {
-    const hasExplicitBullet = /^(?:[-•*▪◦‣–]|\d+[.)])\s*/.test(line);
     const cleaned = cleanSpaces(line.replace(/^(?:[-•*▪◦‣–]|\d+[.)])\s*/, ''));
     if (!cleaned) continue;
-
-    if (!hasExplicitBullet && merged.length > 0 && /^[a-z]/.test(cleaned)) {
-      merged[merged.length - 1] += ` ${cleaned}`;
-    } else {
-      const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-      merged.push(capitalized);
-    }
+    const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    cleanedLines.push(capitalized);
   }
 
-  return merged.join('\n');
+  return cleanedLines.join('\n');
 }
 
 export function autoFixResume(resume, currentPaperHeightPx = 0) {

@@ -167,7 +167,8 @@ function extractContactAndHeader(headerLines) {
   const githubMatch = joined.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[^\s|,;]+/i);
 
   let website = '';
-  const urlMatches = joined.match(/(?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s|,;]*)?/gi) || [];
+  const withoutEmails = joined.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, ' ');
+  const urlMatches = withoutEmails.match(/(?:https?:\/\/)?(?:www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s|,;]*)?/gi) || [];
   for (const candidate of urlMatches) {
     const lower = candidate.toLowerCase();
     if (
@@ -302,7 +303,8 @@ function parseExperience(lines) {
     }
 
     if (bullet) {
-      current.bullets.push(stripBullet(line));
+      const text = stripBullet(line);
+      current.bullets.push(text ? text.charAt(0).toUpperCase() + text.slice(1) : '');
     } else if (current.bullets.length > 0 && !/^[A-Z][a-z]+:/.test(line)) {
       // Append wrapped line to previous bullet if it looks like continuation
       current.bullets[current.bullets.length - 1] += ` ${line}`;
