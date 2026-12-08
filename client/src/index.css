@@ -37,7 +37,9 @@ body,
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  max-width: 100vw;
 }
 
 /* ---------- Toolbar ---------- */
@@ -45,7 +47,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 14px;
   padding: 10px 18px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
@@ -60,12 +62,15 @@ body,
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  flex-shrink: 0;
 }
 
 .brand-mark {
@@ -82,20 +87,16 @@ body,
 
 .brand-name {
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.1;
-}
-
-.brand-sub {
-  font-size: 11px;
-  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .divider-v {
   width: 1px;
   height: 24px;
   background: var(--border);
-  margin: 0 4px;
+  margin: 0 2px;
 }
 
 .resume-title-input {
@@ -106,7 +107,8 @@ body,
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
-  width: 185px;
+  width: 175px;
+  max-width: 100%;
   transition: border-color 0.15s, background 0.15s;
 }
 
@@ -126,6 +128,7 @@ body,
   font-size: 12.5px;
   color: var(--text-primary);
   cursor: pointer;
+  max-width: 100%;
 }
 
 .control-pill {
@@ -208,6 +211,7 @@ button {
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s;
 }
 
@@ -312,24 +316,89 @@ button {
   background: #fef2f2;
 }
 
+.fit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+
+.fit-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.fit-btn.active {
+  background: #eff6ff;
+  color: var(--accent);
+}
+
+/* ---------- Mobile/Tablet Mode Switcher ---------- */
+.mobile-view-switcher {
+  display: none;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  gap: 8px;
+}
+
+.mobile-switch-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-switch-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 /* ---------- Workspace Split ---------- */
 .workspace {
   flex: 1;
   display: grid;
   grid-template-columns: 490px 1fr;
   min-height: 0;
+  min-width: 0;
+}
+
+.editor-wrapper {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
 }
 
 /* ---------- Editor Panel ---------- */
 .editor-pane {
   display: flex;
+  flex: 1;
   background: var(--bg-surface);
   border-right: 1px solid var(--border);
   min-height: 0;
+  min-width: 0;
 }
 
 .editor-tabs {
   width: 140px;
+  flex-shrink: 0;
   background: var(--bg-subtle);
   border-right: 1px solid var(--border);
   padding: 12px 8px;
@@ -370,6 +439,7 @@ button {
   flex: 1;
   overflow-y: auto;
   padding: 20px;
+  min-width: 0;
 }
 
 .section-head {
@@ -408,6 +478,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .field span {
@@ -561,6 +632,7 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   background: var(--bg-canvas);
 }
 
@@ -568,7 +640,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 22px;
+  gap: 8px;
+  padding: 10px 20px;
 }
 
 .preview-badge {
@@ -579,6 +652,7 @@ button {
   border: 1px solid var(--border);
   padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .zoom-group {
@@ -601,14 +675,23 @@ button {
 .preview-scroll {
   flex: 1;
   overflow: auto;
-  padding: 8px 24px 48px;
+  padding: 8px 16px 40px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
 }
 
+.paper-frame {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
 .paper-scaler {
-  transition: transform 0.15s ease;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 0.12s ease;
 }
 
 .resume-paper {
@@ -885,14 +968,14 @@ button {
   backdrop-filter: blur(2px);
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 16px;
   z-index: 50;
 }
 
 .modal-card {
   width: 100%;
   max-width: 560px;
-  max-height: 86vh;
+  max-height: 88vh;
   background: #fff;
   border-radius: 14px;
   box-shadow: var(--shadow-md);
@@ -1127,6 +1210,7 @@ button {
 .saved-info {
   cursor: pointer;
   flex: 1;
+  min-width: 0;
 }
 
 .saved-title {
@@ -1135,6 +1219,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .current-badge {
@@ -1155,6 +1240,7 @@ button {
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 /* ---------- Toast ---------- */
@@ -1180,19 +1266,132 @@ button {
   background: #dc2626;
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Responsive: Tablet & Mobile ---------- */
 @media (max-width: 1060px) {
-  .app-shell {
-    height: auto;
-    overflow: auto;
+  .toolbar {
+    padding: 10px 14px;
+    gap: 8px;
   }
+
+  .mobile-view-switcher {
+    display: flex;
+  }
+
   .workspace {
     grid-template-columns: 1fr;
   }
+
+  .mobile-hidden {
+    display: none !important;
+  }
+
   .editor-pane {
     border-right: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .divider-v {
+    display: none;
+  }
+
+  .toolbar-left,
+  .toolbar-center,
+  .toolbar-right {
+    width: 100%;
+  }
+
+  .resume-title-input {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .editor-pane {
+    flex-direction: column;
+  }
+
+  .editor-tabs {
+    width: 100%;
+    flex-direction: row;
+    border-right: none;
     border-bottom: 1px solid var(--border);
-    max-height: 60vh;
+    padding: 8px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .editor-tab {
+    width: auto;
+    flex-shrink: 0;
+    padding: 7px 11px;
+    white-space: nowrap;
+  }
+
+  .editor-body {
+    padding: 16px 14px;
+  }
+
+  .preview-controls {
+    padding: 8px 14px;
+  }
+
+  .preview-scroll {
+    padding: 8px 12px 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .control-pill {
+    flex: 1;
+    min-width: 135px;
+    justify-content: space-between;
+  }
+
+  .color-swatches {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .toolbar-right .btn-ghost span {
+    font-size: 12px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+
+  .ats-summary-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .ats-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+
+  .saved-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .saved-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    text-align: center;
   }
 }
 
@@ -1209,21 +1408,26 @@ button {
   .app-shell,
   .workspace,
   .preview-pane,
-  .preview-scroll {
+  .preview-scroll,
+  .paper-frame {
+    width: auto !important;
     height: auto !important;
     overflow: visible !important;
     background: #fff !important;
     margin: 0 !important;
     padding: 0 !important;
     display: block !important;
+    position: static !important;
   }
 
   .no-print,
+  .editor-wrapper,
   .editor-pane {
     display: none !important;
   }
 
   .paper-scaler {
+    position: static !important;
     transform: none !important;
   }
 

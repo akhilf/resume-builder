@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { PenLine, Eye } from 'lucide-react';
 import Toolbar from './components/Toolbar';
 import EditorPanel from './components/EditorPanel';
 import ResumePreview from './components/ResumePreview';
@@ -6,7 +7,7 @@ import AtsModal from './components/AtsModal';
 import SavedResumesModal from './components/SavedResumesModal';
 import { SAMPLE_RESUMES, DEFAULT_SECTION_ORDER } from './data/templates';
 
-const LOCAL_DRAFT_KEY = 'resumecraft_draft_v1';
+const LOCAL_DRAFT_KEY = 'resume_studio_draft_v1';
 
 function clonePreset(presetKey) {
   const source = SAMPLE_RESUMES[presetKey] || SAMPLE_RESUMES.swe;
@@ -15,7 +16,7 @@ function clonePreset(presetKey) {
 
 function loadInitialResume() {
   try {
-    const saved = localStorage.getItem(LOCAL_DRAFT_KEY);
+    const saved = localStorage.getItem(LOCAL_DRAFT_KEY) || localStorage.getItem('resumecraft_draft_v1');
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.data) {
@@ -35,6 +36,7 @@ function loadInitialResume() {
 export default function App() {
   const [resume, setResume] = useState(loadInitialResume);
   const [zoom, setZoom] = useState(0.82);
+  const [mobileView, setMobileView] = useState('edit');
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('idle');
   const [toast, setToast] = useState(null);
@@ -63,11 +65,11 @@ export default function App() {
     setSavedLoading(true);
     try {
       const res = await fetch('/api/resumes');
-      if (!res.ok) throw new Error('Could not reach backend');
+      if (!res.ok) throw new Error('Could not load saved resumes');
       const json = await res.json();
       setSavedList(json.resumes || []);
     } catch (err) {
-      showToast(err.message || 'Failed to load saved resumes', 'error');
+      showToast(err.message || 'Could not load saved resumes', 'error');
     } finally {
       setSavedLoading(false);
     }
@@ -94,7 +96,6 @@ export default function App() {
       });
 
       if (res.status === 404 && isUpdate) {
-        // Record was deleted on server; create a fresh copy
         const retry = await fetch('/api/resumes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -103,17 +104,17 @@ export default function App() {
         const retryJson = await retry.json();
         setResume((prev) => ({ ...prev, id: retryJson.resume.id }));
       } else if (!res.ok) {
-        throw new Error('Failed to save resume');
+        throw new Error('Could not save resume');
       } else {
         const json = await res.json();
         setResume((prev) => ({ ...prev, id: json.resume.id }));
       }
 
       setSaveStatus('saved');
-      showToast('Saved to Node.js backend', 'success');
+      showToast('Resume saved!', 'success');
       setTimeout(() => setSaveStatus('idle'), 2200);
     } catch (err) {
-      showToast(err.message || 'Backend save failed', 'error');
+      showToast(err.message || 'Could not save resume', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -127,20 +128,20 @@ export default function App() {
   const handleLoadFromServer = async (id) => {
     try {
       const res = await fetch(`/api/resumes/${id}`);
-      if (!res.ok) throw new Error('Could not load resume');
+      if (!res.ok) throw new Error('Could not open resume');
       const json = await res.json();
       setResume(json.resume);
       setSavedOpen(false);
-      showToast(`Loaded "${json.resume.title}"`, 'success');
+      showToast(`Opened "${json.resume.title}"`, 'success');
     } catch (err) {
-      showToast(err.message || 'Load failed', 'error');
+      showToast(err.message || 'Could not open resume', 'error');
     }
   };
 
   const handleDuplicateFromServer = async (id) => {
     try {
       const res = await fetch(`/api/resumes/${id}`);
-      if (!res.ok) throw new Error('Could not fetch resume');
+      if (!res.ok) throw new Error('Could not copy resume');
       const { resume: source } = await res.json();
       const createRes = await fetch('/api/resumes', {
         method: 'POST',
@@ -151,18 +152,18 @@ export default function App() {
           title: `${source.title} (Copy)`,
         }),
       });
-      if (!createRes.ok) throw new Error('Duplicate failed');
+      if (!createRes.ok) throw new Error('Could not duplicate resume');
       await fetchSavedResumes();
       showToast('Resume duplicated', 'success');
     } catch (err) {
-      showToast(err.message || 'Duplicate failed', 'error');
+      showToast(err.message || 'Could not duplicate resume', 'error');
     }
   };
 
   const handleDeleteFromServer = async (id) => {
     try {
       const res = await fetch(`/api/resumes/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Delete failed');
+      if (!res.ok) throw new Error('Could not delete resume');
       if (resume.id === id) {
         setResume((prev) => {
           const copy = { ...prev };
@@ -173,7 +174,7 @@ export default function App() {
       await fetchSavedResumes();
       showToast('Resume deleted', 'info');
     } catch (err) {
-      showToast(err.message || 'Delete failed', 'error');
+      showToast(err.message || 'Could not delete resume', 'error');
     }
   };
 
@@ -181,7 +182,7 @@ export default function App() {
     const next = clonePreset(presetKey);
     setResume(next);
     showToast(
-      presetKey === 'blank' ? 'Started blank resume' : `Loaded ${next.title} preset`,
+      presetKey === 'blank' ? 'Started a blank resume' : `Loaded ${next.title} sample`,
       'info'
     );
   };
@@ -196,7 +197,7 @@ export default function App() {
     a.download = `${safeName}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Exported JSON backup', 'success');
+    showToast('Backup file downloaded', 'success');
   };
 
   const handleImportJson = (file) => {
@@ -205,7 +206,7 @@ export default function App() {
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!parsed?.data?.personal) {
-          throw new Error('Invalid resume JSON format');
+          throw new Error('This file is not a valid resume backup');
         }
         setResume({
           ...clonePreset('blank'),
@@ -213,9 +214,9 @@ export default function App() {
           id: undefined,
           sectionOrder: parsed.sectionOrder || [...DEFAULT_SECTION_ORDER],
         });
-        showToast('Imported resume JSON', 'success');
+        showToast('Resume restored from backup', 'success');
       } catch (err) {
-        showToast(err.message || 'Invalid JSON file', 'error');
+        showToast(err.message || 'Could not read backup file', 'error');
       }
     };
     reader.readAsText(file);
@@ -241,9 +242,39 @@ export default function App() {
         onPrint={handlePrint}
       />
 
+      <div className="mobile-view-switcher no-print" role="tablist" aria-label="Workspace view">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileView === 'edit'}
+          className={`mobile-switch-btn ${mobileView === 'edit' ? 'active' : ''}`}
+          onClick={() => setMobileView('edit')}
+        >
+          <PenLine size={15} />
+          <span>Edit Resume</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileView === 'preview'}
+          className={`mobile-switch-btn ${mobileView === 'preview' ? 'active' : ''}`}
+          onClick={() => setMobileView('preview')}
+        >
+          <Eye size={15} />
+          <span>Live Preview</span>
+        </button>
+      </div>
+
       <main className="workspace">
-        <EditorPanel resume={resume} onChange={setResume} />
-        <ResumePreview resume={resume} zoom={zoom} onZoomChange={setZoom} />
+        <div className={`editor-wrapper ${mobileView === 'preview' ? 'mobile-hidden' : ''}`}>
+          <EditorPanel resume={resume} onChange={setResume} />
+        </div>
+        <ResumePreview
+          resume={resume}
+          zoom={zoom}
+          onZoomChange={setZoom}
+          isHiddenOnMobile={mobileView === 'edit'}
+        />
       </main>
 
       <AtsModal

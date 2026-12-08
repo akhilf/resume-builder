@@ -19,7 +19,7 @@ export default function SavedResumesModal({
         <div className="modal-header">
           <div className="modal-title-row">
             <FileText size={18} className="text-accent" />
-            <h2>Saved Resumes (Node.js Storage)</h2>
+            <h2>Saved Resumes</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose}>
             <X size={18} />
@@ -31,7 +31,7 @@ export default function SavedResumesModal({
             <div className="empty-card">Loading saved resumes…</div>
           ) : resumes.length === 0 ? (
             <div className="empty-card">
-              No resumes saved to the backend yet. Click <strong>Save</strong> in the top toolbar to store your current resume.
+              No saved resumes yet. Click <strong>Save Resume</strong> in the top toolbar to save your current resume.
             </div>
           ) : (
             <div className="saved-list">

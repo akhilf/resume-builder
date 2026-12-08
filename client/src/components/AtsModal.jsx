@@ -44,7 +44,7 @@ export default function AtsModal({ isOpen, onClose, resumeData }) {
         <div className="modal-header">
           <div className="modal-title-row">
             <Sparkles size={18} className="text-accent" />
-            <h2>ATS Readiness &amp; Job Keyword Analyzer</h2>
+            <h2>Resume Score &amp; Job Match</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose}>
             <X size={18} />
@@ -98,7 +98,7 @@ export default function AtsModal({ isOpen, onClose, resumeData }) {
                 disabled={loading}
                 onClick={() => runAnalysis(jobDescription)}
               >
-                {loading ? 'Analyzing…' : 'Run ATS & Keyword Check'}
+                {loading ? 'Checking…' : 'Check Resume Score'}
               </button>
             </div>
           </div>

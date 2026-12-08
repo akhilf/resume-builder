@@ -38,10 +38,7 @@ export default function Toolbar({
       <div className="toolbar-left">
         <div className="brand">
           <div className="brand-mark">R</div>
-          <div>
-            <div className="brand-name">ResumeCraft</div>
-            <div className="brand-sub">React + Node.js Studio</div>
-          </div>
+          <div className="brand-name">Resume Studio</div>
         </div>
 
         <div className="divider-v" />
@@ -130,12 +127,12 @@ export default function Toolbar({
       </div>
 
       <div className="toolbar-right">
-        <button type="button" className="btn-ghost" onClick={onOpenAts} title="ATS & Job Keyword Check">
+        <button type="button" className="btn-ghost" onClick={onOpenAts} title="Check Resume Score">
           <Sparkles size={15} />
-          <span>ATS Check</span>
+          <span>Resume Score</span>
         </button>
 
-        <button type="button" className="btn-ghost" onClick={onOpenSaved} title="Saved Resumes on Server">
+        <button type="button" className="btn-ghost" onClick={onOpenSaved} title="Saved Resumes">
           <FolderOpen size={15} />
           <span>Saved</span>
         </button>
@@ -149,7 +146,7 @@ export default function Toolbar({
           <FilePlus2 size={15} />
         </button>
 
-        <button type="button" className="btn-ghost" onClick={onExportJson} title="Export JSON">
+        <button type="button" className="btn-ghost" onClick={onExportJson} title="Download Backup">
           <Download size={15} />
         </button>
 
@@ -157,7 +154,7 @@ export default function Toolbar({
           type="button"
           className="btn-ghost"
           onClick={() => fileInputRef.current?.click()}
-          title="Import JSON"
+          title="Restore Backup"
         >
           <Upload size={15} />
         </button>
@@ -174,10 +171,10 @@ export default function Toolbar({
           className="btn-secondary"
           onClick={onSave}
           disabled={isSaving}
-          title="Save resume to Node.js backend"
+          title="Save Resume"
         >
           {saveStatus === 'saved' ? <CheckCircle2 size={15} /> : <Save size={15} />}
-          <span>{isSaving ? 'Saving…' : saveStatus === 'saved' ? 'Saved' : 'Save'}</span>
+          <span>{isSaving ? 'Saving…' : saveStatus === 'saved' ? 'Saved' : 'Save Resume'}</span>
         </button>
 
         <button type="button" className="btn-primary" onClick={onPrint}>
