@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { ZoomIn, ZoomOut, RotateCcw, Wand2 } from 'lucide-react';
 import ModernTemplate from './templates/ModernTemplate';
 import ClassicTemplate from './templates/ClassicTemplate';
 import MinimalTemplate from './templates/MinimalTemplate';
 import { FONT_OPTIONS } from '../data/templates';
+import { SPACING_OPTIONS } from '../utils/autoFix';
 
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
@@ -12,6 +13,7 @@ export default function ResumePreview({
   resume,
   zoom,
   onZoomChange,
+  onAutoFix,
   isHiddenOnMobile = false,
 }) {
   const scrollRef = useRef(null);
@@ -21,6 +23,8 @@ export default function ResumePreview({
   const [paperHeight, setPaperHeight] = useState(A4_HEIGHT_PX);
 
   const fontOption = FONT_OPTIONS.find((f) => f.id === resume.fontFamily) || FONT_OPTIONS[0];
+  const spacingOption =
+    SPACING_OPTIONS.find((s) => s.id === (resume.spacing || 'balanced')) || SPACING_OPTIONS[1];
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -55,6 +59,7 @@ export default function ResumePreview({
   }, [resume]);
 
   const effectiveZoom = autoFit ? fitZoom : zoom;
+  const isOverflowingPage = paperHeight > A4_HEIGHT_PX + 12;
 
   const handleStepZoom = (delta) => {
     setAutoFit(false);
@@ -88,7 +93,21 @@ export default function ResumePreview({
   return (
     <div className={`preview-pane ${isHiddenOnMobile ? 'mobile-hidden' : ''}`}>
       <div className="preview-controls no-print">
-        <span className="preview-badge">A4 Live Preview</span>
+        <div className="preview-badges">
+          <span className="preview-badge">A4 Live Preview</span>
+          {isOverflowingPage && (
+            <button
+              type="button"
+              className="overflow-fix-pill"
+              onClick={onAutoFix}
+              title="Content extends past 1 A4 page. Click to auto-fix spacing & fit."
+            >
+              <Wand2 size={12} />
+              <span>Exceeds 1 page · Auto-Fix</span>
+            </button>
+          )}
+        </div>
+
         <div className="zoom-group">
           <button
             type="button"
@@ -138,7 +157,10 @@ export default function ResumePreview({
               id="resume-paper"
               ref={paperRef}
               className="resume-paper"
-              style={{ fontFamily: fontOption.css }}
+              style={{
+                fontFamily: fontOption.css,
+                ...spacingOption.vars,
+              }}
             >
               {renderTemplate()}
             </article>

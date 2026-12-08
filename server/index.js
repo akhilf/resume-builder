@@ -11,13 +11,14 @@ import {
   deleteResume,
 } from './storage.js';
 import { analyzeResume } from './atsAnalyzer.js';
+import { extractRawTextFromFile, parseResumeText } from './resumeParser.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 app.use(cors());
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '8mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'resume-builder-api', timestamp: new Date().toISOString() });
@@ -84,6 +85,40 @@ app.post('/api/analyze', (req, res) => {
   const { data, jobDescription } = req.body || {};
   const report = analyzeResume(data, jobDescription);
   res.json({ report });
+});
+
+app.post('/api/import-resume', async (req, res, next) => {
+  try {
+    const { fileName, mimeType, fileBase64, rawText } = req.body || {};
+
+    if (typeof rawText === 'string' && rawText.trim()) {
+      const parsed = parseResumeText(rawText);
+      return res.json({ imported: parsed, rawText });
+    }
+
+    if (!fileBase64 || !fileName) {
+      return res.status(400).json({ error: 'Please select a file or paste resume text.' });
+    }
+
+    const extracted = await extractRawTextFromFile({ fileName, mimeType, fileBase64 });
+    if (extracted.directResume) {
+      return res.json({ imported: extracted.directResume, isBackup: true });
+    }
+
+    if (!extracted.rawText?.trim()) {
+      return res.status(422).json({
+        error: 'No readable text was found in this file. Try pasting your resume text instead.',
+      });
+    }
+
+    const parsed = parseResumeText(extracted.rawText);
+    res.json({ imported: parsed, rawText: extracted.rawText });
+  } catch (err) {
+    if (err.message?.includes('Unsupported file format')) {
+      return res.status(400).json({ error: err.message });
+    }
+    next(err);
+  }
 });
 
 const clientDistPath = path.join(__dirname, '..', 'client', 'dist');

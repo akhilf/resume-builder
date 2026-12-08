@@ -5,13 +5,18 @@ import EditorPanel from './components/EditorPanel';
 import ResumePreview from './components/ResumePreview';
 import AtsModal from './components/AtsModal';
 import SavedResumesModal from './components/SavedResumesModal';
+import ImportResumeModal from './components/ImportResumeModal';
 import { SAMPLE_RESUMES, DEFAULT_SECTION_ORDER } from './data/templates';
+import { autoFixResume } from './utils/autoFix';
 
 const LOCAL_DRAFT_KEY = 'resume_studio_draft_v1';
 
 function clonePreset(presetKey) {
   const source = SAMPLE_RESUMES[presetKey] || SAMPLE_RESUMES.swe;
-  return JSON.parse(JSON.stringify(source));
+  return {
+    spacing: 'balanced',
+    ...JSON.parse(JSON.stringify(source)),
+  };
 }
 
 function loadInitialResume() {
@@ -23,6 +28,7 @@ function loadInitialResume() {
         return {
           ...clonePreset('blank'),
           ...parsed,
+          spacing: parsed.spacing || 'balanced',
           sectionOrder: parsed.sectionOrder || [...DEFAULT_SECTION_ORDER],
         };
       }
@@ -43,6 +49,7 @@ export default function App() {
 
   const [atsOpen, setAtsOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [savedList, setSavedList] = useState([]);
   const [savedLoading, setSavedLoading] = useState(false);
 
@@ -50,7 +57,7 @@ export default function App() {
     setToast({ message, type });
     setTimeout(() => {
       setToast((prev) => (prev?.message === message ? null : prev));
-    }, 3200);
+    }, 3600);
   }, []);
 
   useEffect(() => {
@@ -90,6 +97,7 @@ export default function App() {
           template: resume.template,
           accentColor: resume.accentColor,
           fontFamily: resume.fontFamily,
+          spacing: resume.spacing || 'balanced',
           sectionOrder: resume.sectionOrder,
           data: resume.data,
         }),
@@ -130,7 +138,7 @@ export default function App() {
       const res = await fetch(`/api/resumes/${id}`);
       if (!res.ok) throw new Error('Could not open resume');
       const json = await res.json();
-      setResume(json.resume);
+      setResume({ spacing: 'balanced', ...json.resume });
       setSavedOpen(false);
       showToast(`Opened "${json.resume.title}"`, 'success');
     } catch (err) {
@@ -200,26 +208,26 @@ export default function App() {
     showToast('Backup file downloaded', 'success');
   };
 
-  const handleImportJson = (file) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!parsed?.data?.personal) {
-          throw new Error('This file is not a valid resume backup');
-        }
-        setResume({
-          ...clonePreset('blank'),
-          ...parsed,
-          id: undefined,
-          sectionOrder: parsed.sectionOrder || [...DEFAULT_SECTION_ORDER],
-        });
-        showToast('Resume restored from backup', 'success');
-      } catch (err) {
-        showToast(err.message || 'Could not read backup file', 'error');
-      }
-    };
-    reader.readAsText(file);
+  const handleApplyImport = (importedResume, { modernized, fixNotes }) => {
+    setResume({
+      ...importedResume,
+      id: undefined,
+    });
+    const summaryNote = fixNotes?.length ? ` (${fixNotes[0]})` : '';
+    showToast(
+      modernized
+        ? `Resume imported & converted to modernized layout${summaryNote}`
+        : `Resume imported into editor${summaryNote}`,
+      'success'
+    );
+  };
+
+  const handleAutoFix = () => {
+    const paperEl = document.getElementById('resume-paper');
+    const currentHeight = paperEl ? paperEl.scrollHeight : 0;
+    const { fixedResume, fixes } = autoFixResume(resume, currentHeight);
+    setResume(fixedResume);
+    showToast(fixes.slice(0, 2).join(' · '), 'success');
   };
 
   const handlePrint = () => {
@@ -236,9 +244,10 @@ export default function App() {
         saveStatus={saveStatus}
         onOpenSaved={handleOpenSaved}
         onOpenAts={() => setAtsOpen(true)}
+        onOpenImport={() => setImportOpen(true)}
+        onAutoFix={handleAutoFix}
         onLoadPreset={handleLoadPreset}
         onExportJson={handleExportJson}
-        onImportJson={handleImportJson}
         onPrint={handlePrint}
       />
 
@@ -273,6 +282,7 @@ export default function App() {
           resume={resume}
           zoom={zoom}
           onZoomChange={setZoom}
+          onAutoFix={handleAutoFix}
           isHiddenOnMobile={mobileView === 'edit'}
         />
       </main>
@@ -292,6 +302,15 @@ export default function App() {
         onLoad={handleLoadFromServer}
         onDuplicate={handleDuplicateFromServer}
         onDelete={handleDeleteFromServer}
+      />
+
+      <ImportResumeModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        currentTemplate={resume.template}
+        currentAccentColor={resume.accentColor}
+        currentFontFamily={resume.fontFamily}
+        onApplyImport={handleApplyImport}
       />
 
       {toast && (

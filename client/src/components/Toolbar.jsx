@@ -1,15 +1,17 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {
   Save,
   FolderOpen,
   Sparkles,
   Printer,
   Download,
-  Upload,
+  UploadCloud,
   FilePlus2,
   CheckCircle2,
+  Wand2,
 } from 'lucide-react';
 import { TEMPLATES, ACCENT_COLORS, FONT_OPTIONS } from '../data/templates';
+import { SPACING_OPTIONS } from '../utils/autoFix';
 
 export default function Toolbar({
   resume,
@@ -19,20 +21,12 @@ export default function Toolbar({
   saveStatus,
   onOpenSaved,
   onOpenAts,
+  onOpenImport,
+  onAutoFix,
   onLoadPreset,
   onExportJson,
-  onImportJson,
   onPrint,
 }) {
-  const fileInputRef = useRef(null);
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    onImportJson(file);
-    e.target.value = '';
-  };
-
   return (
     <header className="toolbar no-print">
       <div className="toolbar-left">
@@ -74,10 +68,10 @@ export default function Toolbar({
 
       <div className="toolbar-center">
         <div className="control-pill">
-          <span className="pill-label">Template</span>
+          <span className="pill-label">Layout</span>
           <select
             className="pill-select"
-            aria-label="Resume template"
+            aria-label="Resume layout"
             value={resume.template}
             onChange={(e) => onChange({ ...resume, template: e.target.value })}
           >
@@ -105,6 +99,22 @@ export default function Toolbar({
           </select>
         </div>
 
+        <div className="control-pill">
+          <span className="pill-label">Spacing</span>
+          <select
+            className="pill-select"
+            aria-label="Page spacing"
+            value={resume.spacing || 'balanced'}
+            onChange={(e) => onChange({ ...resume, spacing: e.target.value })}
+          >
+            {SPACING_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="color-swatches" role="group" aria-label="Accent colors">
           {ACCENT_COLORS.map((color) => (
             <button
@@ -127,6 +137,26 @@ export default function Toolbar({
       </div>
 
       <div className="toolbar-right">
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={onOpenImport}
+          title="Import PDF, Word, or Text resume from your laptop"
+        >
+          <UploadCloud size={15} />
+          <span>Import Resume</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={onAutoFix}
+          title="Auto-fix spacing, bullets, and alignment issues"
+        >
+          <Wand2 size={15} />
+          <span>Auto-Fix Layout</span>
+        </button>
+
         <button type="button" className="btn-ghost" onClick={onOpenAts} title="Check Resume Score">
           <Sparkles size={15} />
           <span>Resume Score</span>
@@ -149,22 +179,6 @@ export default function Toolbar({
         <button type="button" className="btn-ghost" onClick={onExportJson} title="Download Backup">
           <Download size={15} />
         </button>
-
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={() => fileInputRef.current?.click()}
-          title="Restore Backup"
-        >
-          <Upload size={15} />
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json"
-          hidden
-          onChange={handleFileChange}
-        />
 
         <button
           type="button"
